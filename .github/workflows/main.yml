@@ -1,0 +1,45 @@
+name: Build ODYSYX BLE APK
+
+on:
+  push:
+    paths:
+      - 'android-ble/**'
+      - '.github/workflows/build-android-ble.yml'
+  pull_request:
+    paths:
+      - 'android-ble/**'
+      - '.github/workflows/build-android-ble.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+      - name: Set up Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+      - name: Install Android SDK platform
+        run: sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: '8.9'
+      - name: Build debug APK
+        working-directory: android-ble
+        run: gradle --no-daemon assembleDebug
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: odysyx-ble-debug-apk
+          path: android-ble/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
